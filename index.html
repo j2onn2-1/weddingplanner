@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>결혼 준비 다이어리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700&family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF7F1;
+    --paper-card:#FFFFFF;
+    --ink:#2E2A22;
+    --ink-soft:#6B655A;
+    --sage:#6E7C5B;
+    --sage-deep:#4F5A40;
+    --gold:#B08D4F;
+    --blush:#D98E8A;
+    --line:#E7DFD1;
+    --danger:#C1554A;
+    font-size:16px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Pretendard','Noto Sans KR',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    background:var(--paper);
+    padding-bottom:88px;
+    position:relative;
+  }
+
+  /* ---------- HEADER ---------- */
+  .hero{
+    padding:28px 20px 20px;
+    text-align:center;
+    position:relative;
+  }
+  .hero .eyebrow{
+    font-size:11px;
+    letter-spacing:0.28em;
+    color:var(--sage-deep);
+    font-weight:600;
+    text-transform:uppercase;
+  }
+  .hero .names{
+    font-family:'Noto Serif KR',serif;
+    font-size:22px;
+    font-weight:600;
+    margin:6px 0 18px;
+    color:var(--ink);
+  }
+  .dday-ring-wrap{
+    position:relative;
+    width:172px;
+    height:172px;
+    margin:0 auto;
+  }
+  .dday-ring-wrap svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .dday-ring-track{ fill:none; stroke:var(--line); stroke-width:6; }
+  .dday-ring-fill{ fill:none; stroke:var(--sage); stroke-width:6; stroke-linecap:round; transition:stroke-dashoffset .6s ease; }
+  .dday-center{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .dday-num{ font-family:'Noto Serif KR',serif; font-size:34px; font-weight:700; color:var(--sage-deep); line-height:1; }
+  .dday-label{ font-size:12px; color:var(--ink-soft); margin-top:4px; }
+  .wedding-date-edit{
+    margin-top:14px; font-size:12px; color:var(--ink-soft);
+    border:none; background:none; text-decoration:underline; text-underline-offset:3px;
+    cursor:pointer; font-family:inherit;
+  }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .section{ padding:4px 20px 22px; }
+  .section-title{
+    font-family:'Noto Serif KR',serif;
+    font-size:17px; font-weight:600;
+    display:flex; align-items:center; gap:8px;
+    margin:0 0 12px;
+  }
+  .section-title .thread{
+    flex:1; height:1px; background:repeating-linear-gradient(90deg, var(--gold) 0 6px, transparent 6px 10px);
+    opacity:.6;
+  }
+
+  /* ---------- CARDS (dashboard) ---------- */
+  .stat-row{ display:flex; gap:10px; margin-bottom:14px; }
+  .stat-card{
+    flex:1; background:var(--paper-card); border:1px solid var(--line); border-radius:14px;
+    padding:14px 12px; text-align:left;
+  }
+  .stat-card .stat-label{ font-size:11px; color:var(--ink-soft); margin-bottom:6px; }
+  .stat-card .stat-value{ font-family:'Noto Serif KR',serif; font-size:19px; font-weight:700; }
+  .stat-card .stat-value.blush{ color:var(--blush); }
+  .stat-card .stat-value.sage{ color:var(--sage-deep); }
+
+  .progress-card{
+    background:var(--paper-card); border:1px solid var(--line); border-radius:14px;
+    padding:16px; margin-bottom:14px;
+  }
+  .progress-card .pc-top{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  .progress-card .pc-title{ font-size:13px; font-weight:600; }
+  .progress-card .pc-pct{ font-size:13px; color:var(--sage-deep); font-weight:700; }
+  .progress-bar-track{ height:8px; border-radius:6px; background:var(--line); overflow:hidden; }
+  .progress-bar-fill{ height:100%; background:var(--sage); border-radius:6px; transition:width .5s ease; }
+  .progress-bar-fill.over{ background:var(--danger); }
+  .pc-sub{ font-size:11px; color:var(--ink-soft); margin-top:6px; }
+
+  .upcoming-list{ background:var(--paper-card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .upcoming-item{
+    display:flex; align-items:center; gap:10px; padding:12px 14px;
+    border-bottom:1px solid var(--line);
+  }
+  .upcoming-item:last-child{ border-bottom:none; }
+  .upcoming-dday{
+    font-size:11px; font-weight:700; color:#fff; background:var(--sage);
+    padding:3px 8px; border-radius:20px; white-space:nowrap;
+  }
+  .upcoming-dday.urgent{ background:var(--blush); }
+  .upcoming-text{ font-size:13px; flex:1; }
+  .upcoming-cat{ font-size:10px; color:var(--ink-soft); }
+  .empty-note{ font-size:12px; color:var(--ink-soft); padding:16px; text-align:center; }
+
+  /* ---------- TABS ---------- */
+  .tabbar{
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:480px; background:var(--paper-card);
+    border-top:1px solid var(--line);
+    display:flex;
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+    z-index:50;
+  }
+  .tab-btn{
+    flex:1; background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:3px;
+    padding:6px 0; cursor:pointer; color:var(--ink-soft); font-family:inherit;
+  }
+  .tab-btn.active{ color:var(--sage-deep); }
+  .tab-btn .tab-ico{ font-size:19px; line-height:1; }
+  .tab-btn .tab-label{ font-size:10.5px; font-weight:600; }
+
+  /* ---------- CHECKLIST ---------- */
+  .cat-group{ margin-bottom:18px; }
+  .cat-heading{
+    font-size:12px; font-weight:700; color:var(--sage-deep);
+    letter-spacing:.04em; margin-bottom:8px; padding-left:2px;
+  }
+  .check-item{
+    display:flex; align-items:flex-start; gap:10px;
+    background:var(--paper-card); border:1px solid var(--line); border-radius:12px;
+    padding:12px 12px; margin-bottom:8px;
+  }
+  .check-item.done{ opacity:.5; }
+  .checkbox{
+    width:20px; height:20px; border-radius:50%; border:1.5px solid var(--sage);
+    flex-shrink:0; margin-top:1px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    background:var(--paper-card);
+  }
+  .checkbox.checked{ background:var(--sage); }
+  .checkbox.checked::after{ content:'✓'; color:#fff; font-size:12px; font-weight:700; }
+  .check-body{ flex:1; min-width:0; }
+  .check-title{ font-size:13.5px; font-weight:500; }
+  .check-item.done .check-title{ text-decoration:line-through; }
+  .check-meta{ font-size:11px; color:var(--ink-soft); margin-top:3px; display:flex; gap:8px; flex-wrap:wrap; }
+  .check-dday{ font-weight:700; }
+  .check-dday.over{ color:var(--danger); }
+  .del-btn{ background:none; border:none; color:var(--ink-soft); font-size:16px; cursor:pointer; padding:2px 4px; }
+
+  /* ---------- BUDGET ---------- */
+  .budget-summary{
+    background:var(--sage-deep); color:#fff; border-radius:16px; padding:18px; margin-bottom:16px;
+  }
+  .budget-summary .bs-row{ display:flex; justify-content:space-between; font-size:13px; padding:5px 0; opacity:.92;}
+  .budget-summary .bs-row.total{ font-size:15px; font-weight:700; opacity:1; border-top:1px solid rgba(255,255,255,.25); margin-top:6px; padding-top:10px; }
+  .split-row{ display:flex; gap:10px; margin-bottom:16px; }
+  .split-card{ flex:1; background:var(--paper-card); border:1px solid var(--line); border-radius:14px; padding:12px; text-align:center; }
+  .split-card .split-label{ font-size:11px; color:var(--ink-soft); }
+  .split-card .split-value{ font-family:'Noto Serif KR',serif; font-size:16px; font-weight:700; margin-top:4px; }
+
+  .budget-item{
+    background:var(--paper-card); border:1px solid var(--line); border-radius:12px;
+    padding:12px; margin-bottom:8px;
+  }
+  .bi-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .bi-name{ font-size:13.5px; font-weight:500; }
+  .bi-amt{ font-size:14px; font-weight:700; white-space:nowrap; }
+  .bi-meta{ font-size:11px; color:var(--ink-soft); margin-top:5px; display:flex; gap:8px; flex-wrap:wrap; }
+  .badge{ display:inline-block; padding:2px 7px; border-radius:20px; font-size:10px; font-weight:600; }
+  .badge.groom{ background:#E4EAF3; color:#3E5C87; }
+  .badge.bride{ background:#F6E4E9; color:#9B4A5E; }
+  .badge.both{ background:#EAEFE3; color:var(--sage-deep); }
+
+  /* ---------- FAB ---------- */
+  .fab{
+    position:fixed; bottom:90px; left:50%; transform:translateX(163px);
+    width:52px; height:52px; border-radius:50%; background:var(--sage-deep); color:#fff;
+    border:none; font-size:26px; box-shadow:0 6px 16px rgba(79,90,64,.35); cursor:pointer; z-index:40;
+    display:flex; align-items:center; justify-content:center;
+  }
+  @media (max-width:480px){ .fab{ transform:none; right:20px; left:auto; } }
+
+  /* ---------- MODAL ---------- */
+  .sheet-backdrop{
+    position:fixed; inset:0; background:rgba(46,42,34,.45); z-index:100;
+    display:none; align-items:flex-end; justify-content:center;
+  }
+  .sheet-backdrop.open{ display:flex; }
+  .sheet{
+    width:100%; max-width:480px; background:var(--paper); border-radius:20px 20px 0 0;
+    padding:20px 20px calc(24px + env(safe-area-inset-bottom)); max-height:88vh; overflow-y:auto;
+  }
+  .sheet h3{ font-family:'Noto Serif KR',serif; font-size:17px; margin:0 0 16px; }
+  .field{ margin-bottom:12px; }
+  .field label{ display:block; font-size:12px; color:var(--ink-soft); margin-bottom:5px; }
+  .field input, .field select{
+    width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px;
+    font-size:14px; font-family:inherit; background:#fff; color:var(--ink);
+  }
+  .field-row{ display:flex; gap:10px; }
+  .field-row .field{ flex:1; }
+  .seg{ display:flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .seg button{
+    flex:1; padding:9px 0; border:none; background:#fff; font-size:12.5px; font-family:inherit;
+    color:var(--ink-soft); cursor:pointer; border-right:1px solid var(--line);
+  }
+  .seg button:last-child{ border-right:none; }
+  .seg button.active{ background:var(--sage-deep); color:#fff; }
+  .sheet-actions{ display:flex; gap:10px; margin-top:18px; }
+  .btn{
+    flex:1; padding:13px 0; border-radius:12px; border:none; font-size:14px; font-weight:600;
+    font-family:inherit; cursor:pointer;
+  }
+  .btn.primary{ background:var(--sage-deep); color:#fff; }
+  .btn.ghost{ background:none; color:var(--ink-soft); border:1px solid var(--line); }
+
+  .toast{
+    position:fixed; bottom:110px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:#fff; padding:9px 18px; border-radius:24px; font-size:12.5px;
+    opacity:0; pointer-events:none; transition:opacity .25s ease; z-index:200;
+  }
+  .toast.show{ opacity:1; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="hero">
+    <div class="eyebrow">Wedding Planning Diary</div>
+    <div class="names" id="heroDate">결혼식까지</div>
+    <div class="dday-ring-wrap">
+      <svg viewBox="0 0 172 172">
+        <circle class="dday-ring-track" cx="86" cy="86" r="78"></circle>
+        <circle class="dday-ring-fill" id="ddayRingFill" cx="86" cy="86" r="78" stroke-dasharray="490" stroke-dashoffset="490"></circle>
+      </svg>
+      <div class="dday-center">
+        <div class="dday-num" id="ddayNum">D-—</div>
+        <div class="dday-label" id="ddaySub">날짜를 설정해주세요</div>
+      </div>
+    </div>
+    <button class="wedding-date-edit" id="editDateBtn">예식일 · 총예산 설정</button>
+  </div>
+
+  <div id="views"></div>
+
+</div>
+
+<button class="fab" id="fabBtn">+</button>
+
+<div class="tabbar">
+  <button class="tab-btn active" data-tab="dash"><span class="tab-ico">🏠</span><span class="tab-label">대시보드</span></button>
+  <button class="tab-btn" data-tab="checklist"><span class="tab-ico">🗓️</span><span class="tab-label">체크리스트</span></button>
+  <button class="tab-btn" data-tab="budget"><span class="tab-ico">💌</span><span class="tab-label">예산</span></button>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop">
+  <div class="sheet" id="sheetContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ STATE ============ */
+let state = {
+  weddingDate: null,
+  totalBudget: null,
+  checklist: [],
+  expenses: [],
+  income: []
+};
+let currentTab = 'dash';
+
+const CHECK_CATS = ["예식장/장소","스드메","예물/한복","신혼여행","초대/청첩장","기타"];
+const BUDGET_CATS = ["예식","스드메","예단/예물/한복","신혼여행","기타준비"];
+const PAYERS = [["both","공동"],["groom","신랑"],["bride","신부"]];
+
+const DEFAULT_CHECKLIST = [
+  {title:"웨딩홀 계약", cat:"예식장/장소", days:365},
+  {title:"스드메 업체 계약", cat:"스드메", days:270},
+  {title:"신혼집 계약", cat:"기타", days:240},
+  {title:"청첩장 문구·디자인 확정", cat:"초대/청첩장", days:120},
+  {title:"드레스 피팅", cat:"스드메", days:90},
+  {title:"예물 구매", cat:"예물/한복", days:90},
+  {title:"신혼여행 항공·숙소 예약", cat:"신혼여행", days:90},
+  {title:"청첩장 발송(모바일/종이)", cat:"초대/청첩장", days:45},
+  {title:"본식 촬영·부케 최종 미팅", cat:"스드메", days:14},
+  {title:"혼주 한복 마지막 피팅", cat:"예물/한복", days:14},
+];
+
+/* ============ STORAGE ============ */
+async function loadState(){
+  try{
+    const r = await window.storage.get('wedding-settings');
+    if(r){ const d = JSON.parse(r.value); state.weddingDate = d.weddingDate; state.totalBudget = d.totalBudget || null; }
+  }catch(e){}
+  try{
+    const r = await window.storage.get('wedding-checklist');
+    if(r) state.checklist = JSON.parse(r.value);
+  }catch(e){}
+  try{
+    const r = await window.storage.get('wedding-budget');
+    if(r){ const d = JSON.parse(r.value); state.expenses = d.expenses||[]; state.income = d.income||[]; }
+  }catch(e){}
+
+  if(state.checklist.length === 0 && state.weddingDate){
+    seedChecklist();
+  }
+  render();
+}
+async function saveSettings(){
+  try{ await window.storage.set('wedding-settings', JSON.stringify({weddingDate: state.weddingDate, totalBudget: state.totalBudget})); }catch(e){ showToast('저장 실패, 다시 시도해주세요'); }
+}
+async function saveChecklist(){
+  try{ await window.storage.set('wedding-checklist', JSON.stringify(state.checklist)); }catch(e){ showToast('저장 실패, 다시 시도해주세요'); }
+}
+async function saveBudget(){
+  try{ await window.storage.set('wedding-budget', JSON.stringify({expenses: state.expenses, income: state.income})); }catch(e){ showToast('저장 실패, 다시 시도해주세요'); }
+}
+
+function seedChecklist(){
+  if(!state.weddingDate) return;
+  const wd = new Date(state.weddingDate);
+  state.checklist = DEFAULT_CHECKLIST.map((it,i)=>{
+    const due = new Date(wd); due.setDate(due.getDate() - it.days);
+    return { id:'seed'+i, title:it.title, cat:it.cat, due: due.toISOString().slice(0,10), done:false };
+  });
+  saveChecklist();
+}
+
+/* ============ HELPERS ============ */
+function uid(){ return 'id'+Date.now()+Math.random().toString(36).slice(2,7); }
+function fmtWon(n){ n = Number(n)||0; return n.toLocaleString('ko-KR')+'원'; }
+function daysUntil(dateStr){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const target = new Date(dateStr); target.setHours(0,0,0,0);
+  return Math.round((target-today)/86400000);
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(showToast._h);
+  showToast._h = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+function payerLabel(p){ return PAYERS.find(x=>x[0]===p)?.[1] || '공동'; }
+function payerBadgeClass(p){ return p==='groom'?'groom':(p==='bride'?'bride':'both'); }
+
+/* ============ HERO / D-DAY ============ */
+function renderHero(){
+  const el = document.getElementById('heroDate');
+  const num = document.getElementById('ddayNum');
+  const sub = document.getElementById('ddaySub');
+  const ring = document.getElementById('ddayRingFill');
+  if(!state.weddingDate){
+    el.textContent = '결혼식까지';
+    num.textContent = 'D-—';
+    sub.textContent = '예식일을 설정해주세요';
+    ring.style.strokeDashoffset = 490;
+    return;
+  }
+  const d = new Date(state.weddingDate);
+  const dd = daysUntil(state.weddingDate);
+  el.textContent = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} 예식`;
+  num.textContent = dd === 0 ? 'D-DAY' : (dd>0 ? `D-${dd}` : `D+${-dd}`);
+  sub.textContent = dd>0 ? '두 분의 새로운 시작까지' : (dd===0 ? '오늘입니다, 축하드려요 🤍' : '결혼을 축하드립니다');
+  const totalSpan = 365; // 준비기간 기준 시각화 (약 1년)
+  const pct = Math.max(0, Math.min(1, 1 - (dd/totalSpan)));
+  const circumference = 490;
+  ring.style.strokeDashoffset = String(circumference * (1-pct));
+}
+
+/* ============ DASHBOARD ============ */
+function totalExpense(){ return state.expenses.reduce((s,e)=>s+(Number(e.actual)||Number(e.planned)||0),0); }
+function totalPlanned(){ return state.expenses.reduce((s,e)=>s+(Number(e.planned)||0),0); }
+function totalIncome(){ return state.income.reduce((s,e)=>s+(Number(e.amount)||0),0); }
+function splitTotal(payer){
+  return state.expenses.reduce((s,e)=>{
+    const amt = Number(e.actual)||Number(e.planned)||0;
+    if(e.payer === payer) return s+amt;
+    if(e.payer === 'both') return s+amt/2;
+    return s;
+  },0);
+}
+
+function renderDash(){
+  const spent = totalExpense();
+  const planned = totalPlanned();
+  const income = totalIncome();
+  const balance = income - spent;
+  const budget = Number(state.totalBudget) || 0;
+  const base = budget>0 ? budget : planned;
+  const pct = base>0 ? Math.min(999, Math.round(spent/base*100)) : 0;
+  const remaining = budget>0 ? budget - spent : null;
+
+  const upcoming = state.checklist
+    .filter(c=>!c.done)
+    .map(c=>({...c, d:daysUntil(c.due)}))
+    .sort((a,b)=>a.d-b.d)
+    .slice(0,4);
+
+  return `
+    <div class="section">
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-label">${budget>0?'총예산':'예상 지출 합계'}</div>
+          <div class="stat-value">${budget>0?fmtWon(budget):fmtWon(planned)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">${budget>0?'남은 예산':'잔고 (수입-지출)'}</div>
+          <div class="stat-value ${(budget>0?remaining:balance)<0?'blush':'sage'}">${fmtWon(budget>0?remaining:balance)}</div>
+        </div>
+      </div>
+
+      <div class="progress-card">
+        <div class="pc-top">
+          <span class="pc-title">예산 집행률</span>
+          <span class="pc-pct">${pct}%</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill ${pct>100?'over':''}" style="width:${Math.min(100,pct)}%"></div>
+        </div>
+        <div class="pc-sub">실지출 ${fmtWon(spent)} / ${budget>0?'총예산 '+fmtWon(budget):'예상 '+fmtWon(planned)}</div>
+        ${budget===0 ? `<button class="wedding-date-edit" style="margin-top:8px" onclick="document.getElementById('editDateBtn').click()">총예산을 설정하면 더 정확히 볼 수 있어요</button>` : ''}
+      </div>
+
+      <div class="split-row">
+        <div class="split-card"><div class="split-label">신랑 부담</div><div class="split-value">${fmtWon(splitTotal('groom'))}</div></div>
+        <div class="split-card"><div class="split-label">신부 부담</div><div class="split-value">${fmtWon(splitTotal('bride'))}</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">다가오는 할 일<span class="thread"></span></div>
+      <div class="upcoming-list">
+        ${upcoming.length===0 ? '<div class="empty-note">할 일을 추가해보세요 🤍</div>' :
+          upcoming.map(u=>`
+            <div class="upcoming-item">
+              <span class="upcoming-dday ${u.d<=14?'urgent':''}">${u.d===0?'D-DAY':(u.d>0?'D-'+u.d:'D+'+(-u.d))}</span>
+              <div>
+                <div class="upcoming-text">${escapeHtml(u.title)}</div>
+                <div class="upcoming-cat">${u.cat}</div>
+              </div>
+            </div>
+          `).join('')
+        }
+      </div>
+    </div>
+  `;
+}
+
+/* ============ CHECKLIST ============ */
+function renderChecklist(){
+  const groups = CHECK_CATS.map(cat=>{
+    const items = state.checklist.filter(c=>c.cat===cat).sort((a,b)=>new Date(a.due)-new Date(b.due));
+    if(items.length===0) return '';
+    return `
+      <div class="cat-group">
+        <div class="cat-heading">${cat}</div>
+        ${items.map(it=>{
+          const d = daysUntil(it.due);
+          return `
+            <div class="check-item ${it.done?'done':''}">
+              <div class="checkbox ${it.done?'checked':''}" onclick="toggleCheck('${it.id}')"></div>
+              <div class="check-body" onclick="openEditCheckSheet('${it.id}')" style="cursor:pointer;">
+                <div class="check-title">${escapeHtml(it.title)}${it.vendor ? ` <span style="color:var(--gold);font-weight:600;">· ${escapeHtml(it.vendor)}</span>` : ''}</div>
+                <div class="check-meta">
+                  <span class="check-dday ${d<0 && !it.done?'over':''}">${d===0?'D-DAY':(d>0?'D-'+d:'D+'+(-d))}</span>
+                  <span>${it.due}</span>
+                </div>
+              </div>
+              <button class="del-btn" onclick="deleteCheck('${it.id}')">✕</button>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }).join('');
+
+  return `<div class="section">
+    <div class="section-title">D-day 체크리스트<span class="thread"></span></div>
+    ${state.checklist.length===0 ? '<div class="empty-note">우측 하단 + 버튼으로 할 일을 추가해보세요</div>' : groups}
+  </div>`;
+}
+function openEditCheckSheet(id){
+  const it = state.checklist.find(c=>c.id===id);
+  if(!it) return;
+  openSheet(`
+    <h3>할 일 수정</h3>
+    <div class="field">
+      <label>할 일</label>
+      <input type="text" id="inpCheckTitle" value="${escapeHtml(it.title)}">
+    </div>
+    <div class="field">
+      <label>업체명 (선택)</label>
+      <input type="text" id="inpCheckVendor" placeholder="예: OO스튜디오" value="${escapeHtml(it.vendor||'')}">
+    </div>
+    <div class="field">
+      <label>카테고리</label>
+      <select id="inpCheckCat">${CHECK_CATS.map(c=>`<option value="${c}" ${c===it.cat?'selected':''}>${c}</option>`).join('')}</select>
+    </div>
+    <div class="field">
+      <label>목표 날짜</label>
+      <input type="date" id="inpCheckDate" value="${it.due}">
+    </div>
+    <div class="sheet-actions">
+      <button class="btn ghost" onclick="closeSheet()">취소</button>
+      <button class="btn primary" onclick="submitEditCheck('${id}')">저장</button>
+    </div>
+  `);
+}
+function submitEditCheck(id){
+  const it = state.checklist.find(c=>c.id===id);
+  if(!it) return;
+  it.title = document.getElementById('inpCheckTitle').value.trim() || it.title;
+  it.vendor = document.getElementById('inpCheckVendor').value.trim();
+  it.cat = document.getElementById('inpCheckCat').value;
+  it.due = document.getElementById('inpCheckDate').value || it.due;
+  saveChecklist(); closeSheet(); render(); showToast('수정되었습니다');
+}
+function toggleCheck(id){
+  const it = state.checklist.find(c=>c.id===id);
+  if(it){ it.done = !it.done; saveChecklist(); render(); }
+}
+function deleteCheck(id){
+  state.checklist = state.checklist.filter(c=>c.id!==id);
+  saveChecklist(); render();
+}
+
+/* ============ BUDGET ============ */
+function renderBudget(){
+  const planned = totalPlanned();
+  const spent = totalExpense();
+  const income = totalIncome();
+
+  const groups = BUDGET_CATS.map(cat=>{
+    const items = state.expenses.filter(e=>e.cat===cat);
+    if(items.length===0) return '';
+    return `
+      <div class="cat-group">
+        <div class="cat-heading">${cat}</div>
+        ${items.map(e=>`
+          <div class="budget-item">
+            <div class="bi-top" onclick="openEditExpenseSheet('${e.id}')" style="cursor:pointer;">
+              <div class="bi-name">${escapeHtml(e.name)}${e.vendor ? ` <span style="color:var(--gold);font-weight:600;">· ${escapeHtml(e.vendor)}</span>` : ''}</div>
+              <div class="bi-amt">${fmtWon(e.actual || e.planned)}</div>
+            </div>
+            <div class="bi-meta">
+              <span class="badge ${payerBadgeClass(e.payer)}">${payerLabel(e.payer)}</span>
+              ${e.actual ? `<span>실지출 확정</span>` : `<span>예상금액</span>`}
+              <button class="del-btn" style="margin-left:auto" onclick="deleteExpense('${e.id}')">✕</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
+
+  const incomeHtml = state.income.length===0 ? '' : `
+    <div class="cat-group">
+      <div class="cat-heading">수입 (축의금·지원금·저축)</div>
+      ${state.income.map(inc=>`
+        <div class="budget-item">
+          <div class="bi-top">
+            <div class="bi-name">${escapeHtml(inc.name)}</div>
+            <div class="bi-amt" style="color:var(--sage-deep)">+${fmtWon(inc.amount)}</div>
+          </div>
+          <div class="bi-meta">
+            <span>${inc.source||'공동'}</span>
+            <button class="del-btn" style="margin-left:auto" onclick="deleteIncome('${inc.id}')">✕</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  return `
+    <div class="section">
+      <div class="budget-summary">
+        <div class="bs-row"><span>예상 수입</span><span>${fmtWon(income)}</span></div>
+        <div class="bs-row"><span>예상 지출</span><span>${fmtWon(planned)}</span></div>
+        <div class="bs-row"><span>실 지출</span><span>${fmtWon(spent)}</span></div>
+        <div class="bs-row total"><span>잔고</span><span>${fmtWon(income-spent)}</span></div>
+      </div>
+      <div class="section-title">지출 내역<span class="thread"></span></div>
+      ${state.expenses.length===0 ? '<div class="empty-note">+ 버튼으로 지출 항목을 추가해보세요</div>' : groups}
+      ${incomeHtml}
+    </div>
+  `;
+}
+function openEditExpenseSheet(id){
+  const e = state.expenses.find(x=>x.id===id);
+  if(!e) return;
+  openSheet(`
+    <h3>지출 항목 수정</h3>
+    <div class="field">
+      <label>항목명</label>
+      <input type="text" id="inpExName" value="${escapeHtml(e.name)}">
+    </div>
+    <div class="field">
+      <label>업체명 (선택)</label>
+      <input type="text" id="inpExVendor" placeholder="예: OO컨벤션" value="${escapeHtml(e.vendor||'')}">
+    </div>
+    <div class="field">
+      <label>카테고리</label>
+      <select id="inpExCat">${BUDGET_CATS.map(c=>`<option value="${c}" ${c===e.cat?'selected':''}>${c}</option>`).join('')}</select>
+    </div>
+    <div class="field">
+      <label>부담자</label>
+      <div class="seg" id="segPayer">
+        ${PAYERS.map(p=>`<button type="button" class="${p[0]===e.payer?'active':''}" data-val="${p[0]}">${p[1]}</button>`).join('')}
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>예상금액(원)</label><input type="number" id="inpExPlanned" value="${e.planned||''}"></div>
+      <div class="field"><label>실지출(원, 선택)</label><input type="number" id="inpExActual" value="${e.actual||''}"></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn ghost" onclick="closeSheet()">취소</button>
+      <button class="btn primary" onclick="submitEditExpense('${id}')">저장</button>
+    </div>
+  `);
+  document.querySelectorAll('#segPayer button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      document.querySelectorAll('#segPayer button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+    });
+  });
+}
+function submitEditExpense(id){
+  const e = state.expenses.find(x=>x.id===id);
+  if(!e) return;
+  e.name = document.getElementById('inpExName').value.trim() || e.name;
+  e.vendor = document.getElementById('inpExVendor').value.trim();
+  e.cat = document.getElementById('inpExCat').value;
+  e.payer = document.querySelector('#segPayer button.active').dataset.val;
+  e.planned = document.getElementById('inpExPlanned').value || 0;
+  e.actual = document.getElementById('inpExActual').value || null;
+  saveBudget(); closeSheet(); render(); showToast('수정되었습니다');
+}
+function deleteExpense(id){ state.expenses = state.expenses.filter(e=>e.id!==id); saveBudget(); render(); }
+function deleteIncome(id){ state.income = state.income.filter(e=>e.id!==id); saveBudget(); render(); }
+
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+
+/* ============ RENDER ROOT ============ */
+function render(){
+  renderHero();
+  const v = document.getElementById('views');
+  if(currentTab==='dash') v.innerHTML = renderDash();
+  else if(currentTab==='checklist') v.innerHTML = renderChecklist();
+  else if(currentTab==='budget') v.innerHTML = renderBudget();
+}
+
+/* ============ TABS ============ */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTab = btn.dataset.tab;
+    render();
+  });
+});
+
+/* ============ SHEET / MODAL ============ */
+const backdrop = document.getElementById('sheetBackdrop');
+const sheetContent = document.getElementById('sheetContent');
+function openSheet(html){ sheetContent.innerHTML = html; backdrop.classList.add('open'); }
+function closeSheet(){ backdrop.classList.remove('open'); }
+backdrop.addEventListener('click', (e)=>{ if(e.target===backdrop) closeSheet(); });
+
+document.getElementById('editDateBtn').addEventListener('click', ()=>{
+  openSheet(`
+    <h3>예식일 · 총예산 설정</h3>
+    <div class="field">
+      <label>결혼식 날짜</label>
+      <input type="date" id="inpWeddingDate" value="${state.weddingDate||''}">
+    </div>
+    <div class="field">
+      <label>총예산 (원, 선택)</label>
+      <input type="number" id="inpTotalBudget" placeholder="예: 50000000" value="${state.totalBudget||''}">
+    </div>
+    <div class="sheet-actions">
+      <button class="btn ghost" onclick="closeSheet()">취소</button>
+      <button class="btn primary" onclick="saveWeddingDate()">저장</button>
+    </div>
+  `);
+});
+function saveWeddingDate(){
+  const v = document.getElementById('inpWeddingDate').value;
+  const budget = document.getElementById('inpTotalBudget').value;
+  if(!v){ showToast('날짜를 선택해주세요'); return; }
+  const isFirst = !state.weddingDate;
+  state.weddingDate = v;
+  state.totalBudget = budget || null;
+  saveSettings();
+  if(isFirst && state.checklist.length===0) seedChecklist();
+  closeSheet(); render(); showToast('저장되었습니다');
+}
+
+document.getElementById('fabBtn').addEventListener('click', ()=>{
+  if(currentTab==='budget') openAddExpenseSheet();
+  else openAddCheckSheet();
+});
+
+function openAddCheckSheet(){
+  openSheet(`
+    <h3>할 일 추가</h3>
+    <div class="field">
+      <label>할 일</label>
+      <input type="text" id="inpCheckTitle" placeholder="예: 스튜디오 촬영 예약">
+    </div>
+    <div class="field">
+      <label>업체명 (선택)</label>
+      <input type="text" id="inpCheckVendor" placeholder="예: OO스튜디오">
+    </div>
+    <div class="field">
+      <label>카테고리</label>
+      <select id="inpCheckCat">${CHECK_CATS.map(c=>`<option value="${c}">${c}</option>`).join('')}</select>
+    </div>
+    <div class="field">
+      <label>목표 날짜</label>
+      <input type="date" id="inpCheckDate">
+    </div>
+    <div class="sheet-actions">
+      <button class="btn ghost" onclick="closeSheet()">취소</button>
+      <button class="btn primary" onclick="submitCheck()">추가</button>
+    </div>
+  `);
+}
+function submitCheck(){
+  const title = document.getElementById('inpCheckTitle').value.trim();
+  const vendor = document.getElementById('inpCheckVendor').value.trim();
+  const cat = document.getElementById('inpCheckCat').value;
+  const due = document.getElementById('inpCheckDate').value;
+  if(!title || !due){ showToast('할 일과 날짜를 입력해주세요'); return; }
+  state.checklist.push({ id:uid(), title, vendor, cat, due, done:false });
+  saveChecklist(); closeSheet(); render(); showToast('추가되었습니다');
+}
+
+function openAddExpenseSheet(){
+  openSheet(`
+    <h3>지출 항목 추가</h3>
+    <div class="field">
+      <label>항목명</label>
+      <input type="text" id="inpExName" placeholder="예: 웨딩홀 대관료">
+    </div>
+    <div class="field">
+      <label>업체명 (선택)</label>
+      <input type="text" id="inpExVendor" placeholder="예: OO컨벤션">
+    </div>
+    <div class="field">
+      <label>카테고리</label>
+      <select id="inpExCat">${BUDGET_CATS.map(c=>`<option value="${c}">${c}</option>`).join('')}</select>
+    </div>
+    <div class="field">
+      <label>부담자</label>
+      <div class="seg" id="segPayer">
+        ${PAYERS.map((p,i)=>`<button type="button" class="${i===0?'active':''}" data-val="${p[0]}">${p[1]}</button>`).join('')}
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>예상금액(원)</label><input type="number" id="inpExPlanned" placeholder="0"></div>
+      <div class="field"><label>실지출(원, 선택)</label><input type="number" id="inpExActual" placeholder="0"></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn ghost" onclick="closeSheet()">취소</button>
+      <button class="btn primary" onclick="submitExpense()">추가</button>
+    </div>
+    <hr style="border:none;border-top:1px solid var(--line);margin:20px 0">
+    <h3>수입 항목 추가</h3>
+    <div class="field"><label>항목명</label><input type="text" id="inpIncName" placeholder="예: 신랑측 축의금"></div>
+    <div class="field-row">
+      <div class="field"><label>구분</label><select id="inpIncSource"><option>신랑측</option><option>신부측</option><option>공동</option></select></div>
+      <div class="field"><label>금액(원)</label><input type="number" id="inpIncAmt" placeholder="0"></div>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn ghost" onclick="closeSheet()">닫기</button>
+      <button class="btn primary" onclick="submitIncome()">수입 추가</button>
+    </div>
+  `);
+  document.querySelectorAll('#segPayer button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      document.querySelectorAll('#segPayer button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+    });
+  });
+}
+function submitExpense(){
+  const name = document.getElementById('inpExName').value.trim();
+  const vendor = document.getElementById('inpExVendor').value.trim();
+  const cat = document.getElementById('inpExCat').value;
+  const payer = document.querySelector('#segPayer button.active').dataset.val;
+  const planned = document.getElementById('inpExPlanned').value;
+  const actual = document.getElementById('inpExActual').value;
+  if(!name){ showToast('항목명을 입력해주세요'); return; }
+  state.expenses.push({ id:uid(), name, vendor, cat, payer, planned: planned||0, actual: actual||null });
+  saveBudget(); closeSheet(); render(); showToast('지출 항목이 추가되었습니다');
+}
+function submitIncome(){
+  const name = document.getElementById('inpIncName').value.trim();
+  const source = document.getElementById('inpIncSource').value;
+  const amount = document.getElementById('inpIncAmt').value;
+  if(!name || !amount){ showToast('항목명과 금액을 입력해주세요'); return; }
+  state.income.push({ id:uid(), name, source, amount });
+  saveBudget(); closeSheet(); render(); showToast('수입 항목이 추가되었습니다');
+}
+
+/* ============ INIT ============ */
+loadState();
+</script>
+</body>
+</html>
